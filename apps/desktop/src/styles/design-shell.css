@@ -1,0 +1,297 @@
+/* ============================================================================
+ * DBX 外壳主题皮肤（源自 db-client-redesign 设计稿的结构与比例）
+ *
+ * 约定：本文件只负责“形状 / 圆角 / 间距 / 字体规格”，所有颜色一律引用
+ * 应用的主题变量（--background / --sidebar / --primary / --border /
+ * --muted-foreground ...），因此会随 设置 → 外观 里的明暗模式与主题色
+ * 统一变化，不写死任何色值。
+ * ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+ * 顶栏：两行结构（与设计稿一致）
+ *   第 1 行 .dbx-brandbar —— 与 macOS 原生红绿灯同排，仅放品牌字
+ *   第 2 行 .app-toolbar   —— 新建连接 / 插件中心 / 右侧工具图标 / AI 助手 等
+ * ------------------------------------------------------------------------- */
+
+:root .dbx-top-chrome {
+  position: relative;
+  z-index: 5;
+  background: color-mix(in srgb, var(--background) 86%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+}
+
+/* 品牌栏与工具栏同属一个整体，两行之间不再画分割线 */
+:root .dbx-brandbar {
+  height: 36px;
+  gap: 14px;
+  padding: 0 8px 0 14px;
+  background: transparent;
+  border-bottom: 0;
+}
+
+/* 品牌栏右上角：收起/展开侧栏（面板图标按钮）
+ * 与右侧快捷栏按钮同为 34×34 / 圆角 9，且右边缘留 8px，
+ * 使第 1 行、第 2 行与下方快捷栏的图标落在同一条中轴线上。 */
+:root .dbx-sidebar-toggle {
+  margin-left: auto;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  flex: none;
+  padding: 0;
+  border-radius: 9px;
+  color: var(--muted-foreground);
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
+}
+
+:root .dbx-sidebar-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+:root .dbx-sidebar-toggle:hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  color: var(--foreground);
+}
+
+:root .app-toolbar {
+  height: 36px;
+  gap: 4px;
+  /* 右侧留 10px：末位设置按钮 30px，其中心 = 窗口宽 - 25px，与下方快捷栏按钮对齐 */
+  padding: 0 10px 0 6px;
+  background: transparent;
+  border-bottom: 0;
+}
+
+.dbx-brand-word {
+  flex: none;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--foreground) 30%, var(--primary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* 左侧文字型入口 → 设计稿的 .tab 胶囊 */
+:root .app-toolbar button[data-toolbar-item]:not(.toolbar-action-button),
+:root .app-toolbar [data-toolbar-item="pluginCenter"] button {
+  height: 30px;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
+}
+
+:root .app-toolbar button[data-toolbar-item]:not(.toolbar-action-button):hover,
+:root .app-toolbar [data-toolbar-item="pluginCenter"] button:hover {
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  color: var(--foreground);
+}
+
+:root .app-toolbar button[data-toolbar-item]:not(.toolbar-action-button) svg,
+:root .app-toolbar [data-toolbar-item="pluginCenter"] button svg {
+  color: var(--muted-foreground);
+  transition: color 160ms ease;
+}
+
+:root .app-toolbar button[data-toolbar-item]:not(.toolbar-action-button):hover svg,
+:root .app-toolbar [data-toolbar-item="pluginCenter"] button:hover svg {
+  color: var(--primary);
+}
+
+/* “更多”下拉触发器 */
+:root .app-toolbar .app-toolbar-more {
+  height: 30px;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--muted-foreground);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+:root .app-toolbar .app-toolbar-more:hover {
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  color: var(--foreground);
+}
+
+/* 右侧图标按钮 → 30px 圆角方形（开启“右侧工具栏文字”时保留自动宽度） */
+:root .app-toolbar .toolbar-action-button {
+  height: 30px;
+  min-height: 30px;
+  border-radius: 8px;
+  color: var(--muted-foreground);
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
+}
+
+:root .app-toolbar .toolbar-action-button[data-right-toolbar-label]:not([data-right-toolbar-label-visible="true"]) {
+  width: 30px;
+  min-width: 30px;
+  padding-inline: 0;
+}
+
+:root .app-toolbar .toolbar-action-button:hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  color: var(--foreground);
+}
+
+:root .app-toolbar .toolbar-action-button--active {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+}
+
+/* ---------------------------------------------------------------------------
+ * 左侧栏
+ * ------------------------------------------------------------------------- */
+
+:root .app-sidebar-panel {
+  border-right: 1px solid var(--sidebar-border);
+}
+
+:root .app-sidebar-panel .app-sidebar-toolbar {
+  height: 40px;
+  padding: 0 12px;
+  background: var(--sidebar);
+  border-bottom: 1px solid var(--sidebar-border);
+  color: var(--sidebar-foreground);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+:root .app-sidebar-panel .app-sidebar-toolbar button:hover {
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+  color: var(--foreground);
+}
+
+/* 搜索区：与设计稿侧栏 .side-head 一致的分隔与输入框 */
+:root .app-sidebar-panel .connection-tree-search {
+  background: var(--sidebar);
+  border-bottom: 1px solid var(--sidebar-border);
+  padding: 10px 10px 8px;
+}
+
+:root .app-sidebar-panel .connection-tree-search input {
+  height: 32px;
+  border-radius: 7px;
+  background: var(--background);
+  border-color: var(--border);
+  color: var(--foreground);
+  font-size: 13px;
+}
+
+:root .app-sidebar-panel .connection-tree-search input::placeholder {
+  color: var(--muted-foreground);
+}
+
+:root .app-sidebar-panel .connection-tree-search input:focus {
+  border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+/* 侧栏底部端点提示条 */
+:root .app-sidebar-panel [data-sidebar-connection-endpoint] {
+  background: color-mix(in srgb, var(--sidebar) 70%, var(--background));
+  border-color: var(--sidebar-border);
+  color: var(--muted-foreground);
+}
+
+/* ---------------------------------------------------------------------------
+ * 右侧快捷栏（插件快捷方式 / AI 等）
+ * ------------------------------------------------------------------------- */
+
+:root .plugin-shortcut-bar[data-plugin-shortcut-position^="right"] {
+  width: 50px;
+  padding: 10px 0;
+  gap: 4px;
+  background: color-mix(in srgb, var(--background) 60%, var(--muted));
+  border-left: 1px solid var(--border);
+}
+
+:root .plugin-shortcut-bar[data-plugin-shortcut-position^="right"] .shortcut-item {
+  justify-content: center;
+}
+
+:root .plugin-shortcut-bar[data-plugin-shortcut-position^="right"] .shortcut-button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 9px;
+  color: var(--muted-foreground);
+}
+
+/* 快捷栏图标视觉宽度统一：插件图标（16px，画布占 90%）与
+ * lucide 线性图标（画布留白不同）按同一光学宽度对齐 */
+:root .plugin-shortcut-bar[data-plugin-shortcut-position^="right"] .shortcut-button > svg {
+  width: 19px;
+  height: 19px;
+}
+
+:root .plugin-shortcut-bar[data-plugin-shortcut-position^="right"] .shortcut-button > span:not([data-shortcut-active-indicator]) {
+  width: 16px;
+  height: 16px;
+}
+
+:root .plugin-shortcut-bar[data-plugin-shortcut-position^="right"] .shortcut-button:hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  border-color: transparent;
+  color: var(--foreground);
+}
+
+:root .plugin-shortcut-bar[data-plugin-shortcut-position^="right"] .shortcut-button--active {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  border-color: transparent;
+  color: var(--primary);
+}
+
+:root .plugin-shortcut-bar[data-plugin-shortcut-position^="right"] [data-shortcut-active-indicator] {
+  background: var(--primary);
+}
+
+/* ---------------------------------------------------------------------------
+ * 标签栏 / 面板描边 / 滚动条
+ * ------------------------------------------------------------------------- */
+
+:root .dbx-panel {
+  border-color: var(--border);
+}
+
+:root .app-tab-bar {
+  background: color-mix(in srgb, var(--background) 82%, transparent);
+  border-color: var(--border);
+}
+
+/* 细滚动条，贴合设计稿 8px 圆角滑块 */
+:root .sidebar-tree::-webkit-scrollbar,
+:root .wb-root::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+:root .sidebar-tree::-webkit-scrollbar-thumb,
+:root .wb-root::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--foreground) 9%, transparent);
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background-clip: padding-box;
+}

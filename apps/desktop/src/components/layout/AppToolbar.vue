@@ -73,6 +73,8 @@ const props = defineProps<{
   workspaceWindowTargets?: Array<{ label: string; title: string }>;
   workspaceWindowNames?: Readonly<Record<string, string>>;
   showSidebarExpand?: boolean;
+  /** 左侧栏当前是否展开（用于右上角的收起/展开切换按钮） */
+  sidebarOpen?: boolean;
   showAiPanel: boolean;
   activeAiRunCount: number;
   /** Runs awaiting a write confirmation; the badge turns amber to outrank the
@@ -104,6 +106,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   "expand-sidebar": [];
+  "collapse-sidebar": [];
   "new-connection": [];
   "new-query": [];
   "open-sql-editor-file": [];
@@ -331,8 +334,9 @@ function onToolbarDblClick(e: MouseEvent) {
   toggleMaximize();
 }
 
+const toolbarHostEl = ref<HTMLElement>();
+const brandRowEl = ref<HTMLElement>();
 const toolbarEl = ref<HTMLElement>();
-const newConnectionLabelEl = shallowRef<HTMLElement>();
 const toolbarCollapsed = ref(false);
 let primaryToolbarExpandedRequiredWidth: number | null = null;
 const pluginCenterGroup = shallowRef<HTMLElement | null>(null);
@@ -683,11 +687,11 @@ function scheduleTrafficLightSync() {
 
 async function syncTrafficLightsToToolbar() {
   if (!shouldReserveTrafficLightInset.value) return;
-  const toolbarRect = toolbarEl.value?.getBoundingClientRect();
-  const targetEl = newConnectionLabelEl.value;
-  const targetRect = targetEl?.getBoundingClientRect();
-  if (!toolbarRect || !targetRect) return;
-  const targetCenterY = targetRect.top - toolbarRect.top + targetRect.height / 2;
+  const hostRect = toolbarHostEl.value?.getBoundingClientRect();
+  const brandRect = brandRowEl.value?.getBoundingClientRect();
+  if (!hostRect || !brandRect) return;
+  // 交通灯现在与第 1 行品牌栏垂直居中对齐（原先在单行工具栏里与“新建连接”文字对齐）
+  const targetCenterY = brandRect.top - hostRect.top + brandRect.height / 2;
   const positionKey = `${targetCenterY}:${settingsStore.editorSettings.uiScale}`;
   if (lastTrafficLightPosition === positionKey) return;
   lastTrafficLightPosition = positionKey;
@@ -946,16 +950,12 @@ function isRightItemVisible(key: string) {
 const toolbarTextButtonClass = "h-8 px-2 text-xs gap-1 leading-none";
 const toolbarTextLabelClass = ["inline-flex translate-y-px items-center leading-none", !isDesktop && "max-[760px]:sr-only"];
 const toolbarDropdownTriggerClass = `app-toolbar-more inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-[6px] px-2 text-xs font-medium leading-none hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 transition-colors [&>span:first-child]:translate-y-px [&>svg]:shrink-0`;
-const toolbarStyle = computed(() => {
+const brandRowStyle = computed(() => {
   if (!shouldReserveTrafficLightInset.value) return undefined;
   return {
     paddingLeft: `${measuredTrafficLightInset.value ?? parseInt(macTrafficLightInsetPaddingForScale(settingsStore.editorSettings.uiScale), 10)}px`,
   };
 });
-
-function setNewConnectionLabelEl(el: unknown): void {
-  newConnectionLabelEl.value = (el as HTMLElement | null) ?? undefined;
-}
 function setPluginCenterGroup(el: unknown): void {
   pluginCenterGroup.value = el as HTMLElement | null;
 }
@@ -971,44 +971,76 @@ function setSqlLibraryMorphToBookmarkRef(el: unknown): void {
 </script>
 
 <template>
-  <div
-    ref="toolbarEl"
-    class="app-toolbar h-10 flex items-center gap-1 px-2 border-b bg-muted/30 shrink-0 overflow-hidden"
-    :style="toolbarStyle"
-    :data-right-toolbar-labels="effectiveRightToolbarLabels"
-    :data-tauri-drag-region="nativeToolbarDragRegion"
-    @pointerdown="onToolbarPointerDown"
-    @pointermove="onToolbarPointerMove"
-    @pointerup="clearToolbarDrag"
-    @pointercancel="clearToolbarDrag"
-    @lostpointercapture="clearToolbarDrag"
-    @dblclick="onToolbarDblClick"
-  >
-    <a
-      v-if="!isDesktop && webLogoPosition === 'left'"
-      href="https://dbxio.com"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="flex items-center gap-1.5 h-8 px-2 rounded-md hover:bg-muted/60 transition-colors shrink-0 select-none mr-0.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-      title="DBX"
-      data-testid="web-brand-logo"
+  <div ref="toolbarHostEl" class="dbx-top-chrome flex shrink-0 flex-col">
+    <!-- 第 1 行：品牌栏（与 macOS 原生红绿灯同排，仅放品牌字并作为窗口拖拽区） -->
+    <div
+      ref="brandRowEl"
+      class="dbx-brandbar flex shrink-0 items-center"
+      :style="brandRowStyle"
+      :data-tauri-drag-region="nativeToolbarDragRegion"
+      @pointerdown="onToolbarPointerDown"
+      @pointermove="onToolbarPointerMove"
+      @pointerup="clearToolbarDrag"
+      @pointercancel="clearToolbarDrag"
+      @lostpointercapture="clearToolbarDrag"
+      @dblclick="onToolbarDblClick"
     >
-      <AppLogo class="h-5 w-5 rounded shrink-0 pointer-events-none" />
-      <span class="font-bold text-xs tracking-tight text-foreground/90 translate-y-px max-[760px]:sr-only">DBX</span>
-    </a>
-    <Tooltip v-if="showSidebarExpand">
-      <TooltipTrigger as-child>
-        <Button variant="ghost" size="icon" class="toolbar-action-button h-8 w-8 shrink-0" :aria-label="t('sidebar.expand')" @click="emit('expand-sidebar')">
-          <ChevronsRight class="h-4 w-4" />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>{{ sidebarExpandTooltip }}</TooltipContent>
-    </Tooltip>
+      <a
+        v-if="!isDesktop && webLogoPosition === 'left'"
+        href="https://dbxio.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex items-center gap-1.5 h-8 px-2 rounded-md hover:bg-muted/60 transition-colors shrink-0 select-none mr-0.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        title="DBX"
+        data-testid="web-brand-logo"
+      >
+        <AppLogo class="h-5 w-5 rounded shrink-0 pointer-events-none" />
+        <span class="font-bold text-xs tracking-tight text-foreground/90 translate-y-px max-[760px]:sr-only">DBX</span>
+      </a>
+      <span v-if="isDesktop" class="dbx-brand-word" aria-hidden="true" data-testid="desktop-brand-word">DBX</span>
+      <!-- 右上角：侧边栏收起 / 展开（面板图标） -->
+      <Tooltip v-if="isDesktop && (sidebarOpen || showSidebarExpand)">
+        <TooltipTrigger as-child>
+          <Button
+            variant="ghost"
+            size="icon"
+            class="dbx-sidebar-toggle"
+            :aria-label="sidebarOpen ? t('sidebar.collapse') : t('sidebar.expand')"
+            :aria-pressed="!!sidebarOpen"
+            data-testid="sidebar-toggle"
+            @click="sidebarOpen ? emit('collapse-sidebar') : emit('expand-sidebar')"
+          >
+            <svg v-if="sidebarOpen" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+              <rect x="6" y="7" width="2.4" height="10" rx="0.9" fill="currentColor" stroke="none" />
+            </svg>
+            <svg v-else class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+              <rect x="15.6" y="7" width="2.4" height="10" rx="0.9" fill="currentColor" stroke="none" />
+            </svg>
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>{{ sidebarOpen ? formatShortcutTooltip(t("sidebar.collapse"), settingsStore.editorSettings.shortcuts.toggleSidebar) : sidebarExpandTooltip }}</TooltipContent>
+      </Tooltip>
+    </div>
+    <!-- 第 2 行：工具栏 -->
+    <div
+      ref="toolbarEl"
+      class="app-toolbar h-9 flex items-center gap-1 px-2 border-b bg-muted/30 shrink-0 overflow-hidden"
+      :data-right-toolbar-labels="effectiveRightToolbarLabels"
+      :data-tauri-drag-region="nativeToolbarDragRegion"
+      @pointerdown="onToolbarPointerDown"
+      @pointermove="onToolbarPointerMove"
+      @pointerup="clearToolbarDrag"
+      @pointercancel="clearToolbarDrag"
+      @lostpointercapture="clearToolbarDrag"
+      @dblclick="onToolbarDblClick"
+    >
     <template v-for="{ key: toolbarKey, menuAction } in primaryToolbarEntries" :key="toolbarKey">
       <Button data-toolbar-item="newConnection" v-if="toolbarKey === 'newConnection' && toolbarItems.newConnection !== false" variant="ghost" size="sm" :class="toolbarTextButtonClass" @click="emit('new-connection')">
         <span class="inline-flex items-center gap-1">
           <DatabaseZap class="h-3.5 w-3.5" />
-          <span :ref="setNewConnectionLabelEl" :class="toolbarTextLabelClass">{{ t("toolbar.newConnection") }}</span>
+          <span :class="toolbarTextLabelClass">{{ t("toolbar.newConnection") }}</span>
         </span>
       </Button>
       <Tooltip v-if="toolbarKey === 'newQuery' && toolbarItems.newQuery !== false && canNewQuery">
@@ -1357,7 +1389,8 @@ function setSqlLibraryMorphToBookmarkRef(el: unknown): void {
     >
 
     <WindowControls v-if="showControls" :is-maximized="isMaximized" @minimize="minimize" @toggle-maximize="toggleMaximize" @close="close" />
-    <RecentClosedTabsDialog v-if="showRecentClosedTabs" v-model:open="showRecentClosedTabs" />
+      <RecentClosedTabsDialog v-if="showRecentClosedTabs" v-model:open="showRecentClosedTabs" />
+    </div>
   </div>
 </template>
 

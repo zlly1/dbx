@@ -1251,6 +1251,8 @@ async function refreshAgentDriverUpdateCount() {
 }
 
 function restoreHistorySql(sql: string, entry: HistoryEntry) {
+  // 历史面板以最大化方式覆盖工作区时，回填 SQL 后需让编辑器重新可见
+  isHistoryPanelMaximized.value = false;
   const target = resolveHistorySqlRestoreTarget({
     entry,
     activeTab: activeTab.value,
@@ -2376,7 +2378,10 @@ function setRightSidebarPanelOpen(panelId: RightSidebarPanelId, open: boolean) {
   if (open && isSpecialPageActive.value) {
     activateQuerySurface();
   }
-  if ((panelId === "history" && !open) || (panelId !== "history" && open)) isHistoryPanelMaximized.value = false;
+  // 历史查询：打开即铺满中央工作区（不再挤压左侧工作台/编辑器），
+  // 关闭时恢复默认；用户仍可通过面板头部的还原按钮切回右侧停靠。
+  if (panelId === "history") isHistoryPanelMaximized.value = open;
+  else if (open) isHistoryPanelMaximized.value = false;
   if (panelId === "ai" && !open) {
     if (isDetachedWindowContext) void aiAssistantRef.value?.prepareForWindowClose();
     isAiPanelMaximized.value = false;
@@ -6148,6 +6153,7 @@ onUnmounted(() => {
           :workspace-window-targets="tabWindowTransfer.otherTabWindows.value"
           :workspace-window-names="tabWindowTransfer.workspaceWindowNames.value"
           :show-sidebar-expand="!sidebarOpen && !isZenMode"
+          :sidebar-open="sidebarOpen"
           :show-ai-panel="showAiPanel"
           :active-ai-run-count="activeAiRunCount"
           :awaiting-ai-run-count="awaitingAiRunCount"
@@ -6175,6 +6181,7 @@ onUnmounted(() => {
           :show-logout="!isDesktop && needsAuth"
           @new-connection="showConnectionDialog = true"
           @expand-sidebar="setSidebarOpen(true)"
+          @collapse-sidebar="setSidebarOpen(false)"
           @new-query="newQuery({ preferredSource: lastFocusedSidebarSurface ? 'sidebar' : undefined })"
           @set-theme-mode="setThemeMode"
           @toggle-ai="toggleRightSidebarPanel('ai')"
