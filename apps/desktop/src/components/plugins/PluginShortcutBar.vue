@@ -180,7 +180,7 @@ function sidebarContextMenuItems(): ContextMenuItem[] {
             </LightTooltip>
           </CustomContextMenu>
           <LightTooltip v-if="showSettingsEntry && !sidebarList" :text="t('pluginPlatform.shortcutsSettings')" :disabled="drag.active || sizing.resizing.value" :side="left ? 'right' : 'left'" content-class="shortcut-tooltip">
-            <span class="relative flex shrink-0" :class="{ 'mt-auto': bottom && !entries.length, 'pt-2': entries.length > 0 }">
+            <span class="relative flex w-full shrink-0 justify-center" :class="{ 'mt-auto': bottom && !entries.length, 'pt-2': entries.length > 0 }">
               <span v-if="entries.length" class="pointer-events-none absolute inset-x-2 top-0 z-10 h-px bg-border/60" aria-hidden="true" />
               <Button variant="ghost" size="icon" data-plugin-shortcut-settings class="shortcut-button size-8 shrink-0" :aria-label="t('pluginPlatform.shortcutsSettings')" @click="activateSettings">
                 <Settings2 class="size-4 shrink-0 text-foreground" />
