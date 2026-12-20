@@ -614,14 +614,105 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
     grid-template-columns: 1fr;
   }
 }
-/* 极端矮窗口兜底：优先保证内容可达，历史列表内部滚动 */
-@media (max-height: 740px) {
+/* 较矮窗口（如 1234x769、默认 1280x800）：紧凑排布，继续保持一屏无滚动条；
+   历史列表仅在放不下时才出现内部细滚动条，避免静默裁切。 */
+@media (max-height: 860px) {
+  .wb-root {
+    padding: 10px 28px 8px;
+  }
+  .wb-panels {
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .wb-col,
+  .wb-stat-row {
+    gap: 10px;
+  }
+  .wb-stat {
+    height: 68px;
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  .wb-stat-ic {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+  .wb-stat-num {
+    font-size: 19px;
+  }
+  .wb-card-head {
+    padding: 8px 14px;
+  }
+  .wb-title-ic {
+    width: 22px;
+    height: 22px;
+  }
+  .wb-rows {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .wb-row {
+    padding: 6px 10px;
+    gap: 8px;
+  }
+  .wb-row-ic {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+  .wb-row-name {
+    font-size: 12.5px;
+  }
+  .wb-row-sub {
+    font-size: 10.5px;
+    margin-top: 1px;
+  }
+  .wb-actions {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .wb-action {
+    min-height: 62px;
+    padding: 8px 10px;
+    gap: 5px;
+  }
+  .wb-action-ic {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  .wb-tip {
+    margin: 0 10px 8px;
+    padding: 6px 9px;
+    font-size: 10.5px;
+    line-height: 1.45;
+  }
   .wb-history .wb-rows {
+    padding: 4px 6px;
+    gap: 1px;
     overflow-y: auto;
     scrollbar-width: thin;
   }
+  .wb-history .wb-row {
+    padding: 5px 8px;
+    gap: 8px;
+  }
+  .wb-file-ic {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+  }
+  .wb-open-btn {
+    width: 22px;
+    height: 22px;
+  }
+  .wb-foot {
+    margin-top: 4px;
+  }
 }
-@media (max-height: 620px) {
+/* 极端矮窗口兜底：整页可滚动，保证内容可达 */
+@media (max-height: 700px) {
   .wb-root {
     overflow-y: auto;
   }
