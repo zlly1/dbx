@@ -1,0 +1,153 @@
+name: Fork Build (Linux / Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/workbench-shell-redesign]
+    paths:
+      - ".github/workflows/fork-build.yml"
+      - "src-tauri/tauri.ci.conf.json"
+
+permissions:
+  contents: read
+
+env:
+  RUST_BACKTRACE: "1"
+  # The release profile uses fat LTO + codegen-units=1; disable it on hosted
+  # runners so the four platform builds stay within memory and time limits.
+  CARGO_PROFILE_RELEASE_LTO: "false"
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+
+jobs:
+  linux-desktop:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v6
+      - name: Install frontend dependencies
+        run: pnpm install
+      - name: Install Linux system dependencies
+        run: sudo python3 .github/scripts/ci-install-system-deps.py --group release
+      - uses: dtolnay/rust-toolchain@1.97.1
+      - name: Prepare AppImage bundler
+        env:
+          XDG_CACHE_HOME: ${{ runner.temp }}/dbx-tauri-cache
+        run: |
+          echo "XDG_CACHE_HOME=${XDG_CACHE_HOME}" >> "$GITHUB_ENV"
+          ./.github/scripts/prepare-appimage-bundler.sh x86_64-unknown-linux-gnu
+      - name: Build Tauri app (Linux x64)
+        run: pnpm tauri build --target x86_64-unknown-linux-gnu --bundles deb,appimage --config src-tauri/tauri.ci.conf.json
+      - name: Show Linux bundles
+        run: find target/x86_64-unknown-linux-gnu/release/bundle -maxdepth 2 -type f -ls
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dbx-linux-desktop
+          path: |
+            target/x86_64-unknown-linux-gnu/release/bundle/deb/*.deb
+            target/x86_64-unknown-linux-gnu/release/bundle/appimage/*.AppImage
+          if-no-files-found: error
+
+  windows-desktop:
+    runs-on: windows-2022
+    env:
+      RUSTFLAGS: -C link-arg=/STACK:8388608
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v6
+      - name: Install frontend dependencies
+        run: pnpm install
+      - uses: dtolnay/rust-toolchain@1.97.1
+      - name: Build Tauri app (Windows x64)
+        run: pnpm tauri build --target x86_64-pc-windows-msvc --bundles nsis --config src-tauri/tauri.ci.conf.json
+      - name: Show Windows bundles
+        shell: pwsh
+        run: Get-ChildItem -Recurse -Path target/x86_64-pc-windows-msvc/release/bundle -File | Select-Object FullName, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dbx-windows-desktop
+          path: target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+          if-no-files-found: error
+
+  web-static-linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v6
+      - name: Install frontend dependencies
+        run: pnpm install
+      - uses: dtolnay/rust-toolchain@1.97.1
+        with:
+          targets: x86_64-unknown-linux-musl
+      - name: Install cargo-zigbuild
+        run: pip3 install cargo-zigbuild
+      - name: Build frontend
+        run: pnpm build
+      - name: Build static web binary (Linux x64 musl, embedded frontend)
+        env:
+          RUSTFLAGS: "-C target-feature=+crt-static"
+        run: |
+          cargo zigbuild --release -p dbx-web --target x86_64-unknown-linux-musl \
+            --no-default-features --features "embed-static,duckdb-sidecar,dynamodb,mq-admin,dbx-core/sqlite-bundled"
+      - name: Package static browser runtime
+        env:
+          DBX_STATIC_TARGET: x86_64-unknown-linux-musl
+        run: |
+          chmod +x scripts/package-web-static.sh scripts/verify-web-static.sh
+          ./scripts/package-web-static.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dbx-web-linux-static
+          path: |
+            dist-web-static/dbx-linux-x64-browser-static.tar.gz
+            dist-web-static/dbx-linux-x64-browser-static.tar.gz.sha256
+          if-no-files-found: error
+
+  web-static-windows:
+    runs-on: windows-2022
+    env:
+      RUSTFLAGS: "-C target-feature=+crt-static -C link-arg=/STACK:8388608"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v6
+      - name: Install frontend dependencies
+        run: pnpm install
+      - uses: dtolnay/rust-toolchain@1.97.1
+      - name: Build frontend
+        run: pnpm build
+      - name: Build dbx-web (Windows x64, embedded frontend)
+        run: cargo build --locked --package dbx-web --release --no-default-features --features "embed-static,duckdb-sidecar,dynamodb,mq-admin,dbx-core/sqlite-bundled" --target x86_64-pc-windows-msvc
+      - name: Package Windows browser runtime
+        shell: pwsh
+        run: |
+          $version = "0.6.83"
+          $dir = "dist-web-win/DBX_${version}_x86_64-browser-static"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          Copy-Item "target/x86_64-pc-windows-msvc/release/dbx-web.exe" (Join-Path $dir "dbx-web.exe") -Force
+          Copy-Item "LICENSE" (Join-Path $dir "LICENSE") -Force
+          Copy-Item "NOTICE" (Join-Path $dir "NOTICE") -Force
+          Copy-Item "README.md" (Join-Path $dir "README.md") -Force
+          Copy-Item ".github/scripts/start-dbx-web.bat" (Join-Path $dir "start.bat") -Force
+          $zip = "$dir.zip"
+          Compress-Archive -Path (Join-Path $dir "*") -DestinationPath $zip -Force
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -Path "$zip.sha256" -Value "$hash  $(Split-Path $zip -Leaf)" -Encoding utf8NoBOM
+          Get-ChildItem $dir | Select-Object Name, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dbx-web-windows-static
+          path: |
+            dist-web-win/DBX_0.6.83_x86_64-browser-static.zip
+            dist-web-win/DBX_0.6.83_x86_64-browser-static.zip.sha256
+          if-no-files-found: error
