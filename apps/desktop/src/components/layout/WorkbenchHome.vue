@@ -231,20 +231,20 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
 .wb-panels {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
-  gap: clamp(3px, 0.5vh, 4px);
-  margin-bottom: clamp(3px, 0.5vh, 4px);
+  gap: 8px;
+  margin-bottom: 8px;
   flex: none;
 }
 .wb-col {
   display: flex;
   flex-direction: column;
-  gap: clamp(3px, 0.5vh, 4px);
+  gap: 8px;
   min-width: 0;
 }
 .wb-stat-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: clamp(3px, 0.5vh, 4px);
+  gap: 8px;
 }
 
 .wb-stat {
@@ -373,7 +373,7 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
   padding: clamp(9px, 1.5vh, 14px);
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: clamp(6px, 1vh, 9px);
+  gap: 7px;
   align-content: start;
   flex: 1 1 auto;
 }
@@ -454,7 +454,7 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
   padding: clamp(9px, 1.5vh, 14px);
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: clamp(6px, 1vh, 9px);
+  gap: 7px;
   flex: 1 1 auto;
   align-content: stretch;
 }
@@ -495,31 +495,26 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
 }
 
 .wb-history .wb-rows {
-  grid-template-columns: 1fr;
-  gap: clamp(2px, 0.6vh, 6px);
-  padding: clamp(4px, 0.85vh, 8px);
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  padding: clamp(9px, 1.5vh, 14px);
   min-height: 0;
   overflow: hidden;
   align-content: start;
 }
 .wb-history .wb-row {
-  padding: clamp(6px, 1.1vh, 10px) 12px;
-  background: transparent;
-  border-color: transparent;
-}
-.wb-history .wb-row:hover {
-  background: color-mix(in srgb, var(--foreground) 4%, transparent);
-  border-color: transparent;
+  padding: clamp(7px, 1.2vh, 11px) 12px;
 }
 .wb-file-ic {
-  width: clamp(26px, 3.4vh, 32px);
-  height: clamp(26px, 3.4vh, 32px);
+  width: clamp(28px, 3.6vh, 34px);
+  height: clamp(28px, 3.6vh, 34px);
   border-radius: 9px;
   display: grid;
   place-items: center;
   flex: none;
-  background: var(--wb-tint-2);
-  color: var(--wb-text-2);
+  background: color-mix(in srgb, var(--wb-blue) 12%, transparent);
+  color: var(--wb-blue);
+  border: 1px solid color-mix(in srgb, var(--wb-blue) 18%, transparent);
 }
 .wb-count {
   font-size: 10px;
@@ -587,7 +582,8 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
   .wb-root {
     padding: 14px 16px 10px;
   }
-  .wb-rows {
+  .wb-rows,
+  .wb-history .wb-rows {
     grid-template-columns: 1fr;
   }
 }
@@ -598,12 +594,12 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
     padding: 10px 28px 8px;
   }
   .wb-panels {
-    gap: 4px;
-    margin-bottom: 4px;
+    gap: 8px;
+    margin-bottom: 8px;
   }
   .wb-col,
   .wb-stat-row {
-    gap: 4px;
+    gap: 8px;
   }
   .wb-stat {
     height: 68px;
@@ -627,7 +623,7 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
   }
   .wb-rows {
     padding: 8px 10px;
-    gap: 6px;
+    gap: 7px;
   }
   .wb-row {
     padding: 6px 10px;
@@ -647,7 +643,7 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
   }
   .wb-actions {
     padding: 8px 10px;
-    gap: 6px;
+    gap: 7px;
   }
   .wb-action {
     min-height: 62px;
@@ -660,13 +656,13 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
     border-radius: 9px;
   }
   .wb-history .wb-rows {
-    padding: 4px 6px;
-    gap: 1px;
+    padding: 8px 10px;
+    gap: 7px;
     overflow-y: auto;
     scrollbar-width: thin;
   }
   .wb-history .wb-row {
-    padding: 5px 8px;
+    padding: 6px 10px;
     gap: 8px;
   }
   .wb-file-ic {
