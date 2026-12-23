@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import { ChevronRight, Database, Download, FilePlus2, History, Layers, LayoutGrid, Plus, Search, ShieldCheck, Zap } from "@lucide/vue";
+import { ChevronRight, Database, Download, FilePlus2, History, Layers, LayoutGrid, Plus, ShieldCheck, Zap } from "@lucide/vue";
 import DatabaseIcon from "@/components/icons/DatabaseIcon.vue";
 import TruncatedTextTooltip from "@/components/ui/TruncatedTextTooltip.vue";
 import { connectionDriverLabel, connectionIconType, connectionRedactedNameLabel, connectionRedactedOptionSubtitle } from "@/lib/connection/connectionPresentation";
@@ -130,10 +130,6 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
                 <span class="wb-action-ic"><Download :size="19" /></span><span>{{ t("sidebar.import") }}</span>
               </button>
             </div>
-            <div class="wb-tip">
-              <Search :size="13" />
-              <span>{{ t("welcome.tip") }}</span>
-            </div>
           </section>
         </div>
       </section>
@@ -235,20 +231,20 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
 .wb-panels {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
-  gap: clamp(9px, 1.6vh, 14px);
-  margin-bottom: clamp(8px, 1.4vh, 12px);
+  gap: clamp(5px, 0.8vh, 7px);
+  margin-bottom: clamp(5px, 0.8vh, 7px);
   flex: none;
 }
 .wb-col {
   display: flex;
   flex-direction: column;
-  gap: clamp(9px, 1.6vh, 14px);
+  gap: clamp(5px, 0.8vh, 7px);
   min-width: 0;
 }
 .wb-stat-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: clamp(9px, 1.6vh, 14px);
+  gap: clamp(5px, 0.8vh, 7px);
 }
 
 .wb-stat {
@@ -377,7 +373,7 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
   padding: clamp(9px, 1.5vh, 14px);
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: clamp(8px, 1.3vh, 12px);
+  gap: clamp(6px, 1vh, 9px);
   align-content: start;
   flex: 1 1 auto;
 }
@@ -458,7 +454,7 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
   padding: clamp(9px, 1.5vh, 14px);
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: clamp(8px, 1.3vh, 12px);
+  gap: clamp(6px, 1vh, 9px);
   flex: 1 1 auto;
   align-content: stretch;
 }
@@ -496,25 +492,6 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
 .wb-action:hover .wb-action-ic {
   background: color-mix(in srgb, var(--primary) 18%, transparent);
   color: var(--primary);
-}
-
-.wb-tip {
-  margin: 0 14px clamp(8px, 1.4vh, 14px);
-  padding: clamp(7px, 1.2vh, 11px) 12px;
-  border-radius: 10px;
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  background: color-mix(in srgb, var(--foreground) 2%, transparent);
-  border: 1px solid var(--wb-line);
-  color: var(--wb-text-3);
-  font-size: 11px;
-  line-height: 1.6;
-  flex: none;
-}
-.wb-tip > svg {
-  margin-top: 1px;
-  flex: none;
 }
 
 .wb-history .wb-rows {
@@ -581,7 +558,7 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: clamp(5px, 1vh, 10px);
+  margin-top: clamp(3px, 0.6vh, 6px);
   flex: none;
   font-size: 11px;
   color: var(--wb-text-3);
@@ -621,12 +598,12 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
     padding: 10px 28px 8px;
   }
   .wb-panels {
-    gap: 10px;
-    margin-bottom: 8px;
+    gap: 6px;
+    margin-bottom: 6px;
   }
   .wb-col,
   .wb-stat-row {
-    gap: 10px;
+    gap: 6px;
   }
   .wb-stat {
     height: 68px;
@@ -650,7 +627,7 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
   }
   .wb-rows {
     padding: 8px 10px;
-    gap: 8px;
+    gap: 6px;
   }
   .wb-row {
     padding: 6px 10px;
@@ -670,7 +647,7 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
   }
   .wb-actions {
     padding: 8px 10px;
-    gap: 8px;
+    gap: 6px;
   }
   .wb-action {
     min-height: 62px;
@@ -681,12 +658,6 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
     width: 30px;
     height: 30px;
     border-radius: 9px;
-  }
-  .wb-tip {
-    margin: 0 10px 8px;
-    padding: 6px 9px;
-    font-size: 10.5px;
-    line-height: 1.45;
   }
   .wb-history .wb-rows {
     padding: 4px 6px;
@@ -708,7 +679,7 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
     height: 22px;
   }
   .wb-foot {
-    margin-top: 4px;
+    margin-top: 3px;
   }
 }
 /* 极端矮窗口兜底：整页可滚动，保证内容可达 */
