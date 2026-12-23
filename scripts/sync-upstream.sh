@@ -11,8 +11,9 @@
 #   2. 拉取 upstream (t8y2/dbx) 的 tags
 #   3. 为当前 UI 分支打一个 backup/<branch>-before-<tag>-<时间> 备份分支
 #   4. 将 UI 分支 rebase 到目标 tag
-#   5. 安装依赖并构建校验（可 SKIP_BUILD=1 跳过）
-#   6. 提示后续 push / 打 release tag 命令
+#   5. 将版本号同步为目标 tag 的版本（官方 tag 内版本文件可能滞后，以 tag 号为准）
+#   6. 安装依赖并构建校验（可 SKIP_BUILD=1 跳过）
+#   7. 提示后续 push / 打 release tag 命令
 #
 # 冲突处理：
 #   rebase 冲突时 --ours 是官方新代码，--theirs 是你的 UI 提交。
@@ -90,6 +91,33 @@ fi
 log "rebase 完成，当前提交："
 git --no-pager log --oneline "${TARGET_TAG}..HEAD"
 
+# 5. 版本号跟随目标 tag（官方 tag 内 package.json/tauri.conf.json/Cargo.toml 可能滞后，
+#    例如 v0.6.84 里仍写 0.6.83；以 tag 号为准，保证每次同步主版本编译时版本号自动增加）
+VERSION="${TARGET_TAG#v}"
+sync_version_file() {
+  local file="$1" pattern="$2"
+  [ -f "$file" ] || return 0
+  VERSION="$VERSION" python3 - "$file" "$pattern" <<'PY'
+import os, re, sys
+path, pattern = sys.argv[1], sys.argv[2]
+version = os.environ["VERSION"]
+s = open(path, encoding="utf-8").read()
+n, c = re.subn(pattern, lambda m: m.group(1) + version + m.group(2), s, count=1, flags=re.M)
+if c:
+    open(path, "w", encoding="utf-8").write(n)
+PY
+}
+sync_version_file package.json '("version":\s*")[0-9]+\.[0-9]+\.[0-9]+(")' || true
+sync_version_file src-tauri/tauri.conf.json '("version":\s*")[0-9]+\.[0-9]+\.[0-9]+(")' || true
+sync_version_file src-tauri/Cargo.toml '(^version\s*=\s*")[0-9]+\.[0-9]+\.[0-9]+(")' || true
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+  git add package.json src-tauri/tauri.conf.json src-tauri/Cargo.toml
+  git commit -m "chore: sync version to ${VERSION} (from ${TARGET_TAG})"
+  log "版本号已同步为 ${VERSION}（跟随 ${TARGET_TAG}）"
+else
+  log "版本号已是 ${VERSION}，无需改动"
+fi
+
 # 6. 安装依赖 + 构建校验
 if [ "${SKIP_BUILD:-0}" != "1" ]; then
   if command -v pnpm >/dev/null 2>&1; then
@@ -102,7 +130,6 @@ if [ "${SKIP_BUILD:-0}" != "1" ]; then
   fi
 fi
 
-VERSION="${TARGET_TAG#v}"
 cat <<EOF
 
 [sync-upstream] 同步完成：$UI_BRANCH 已基于 $TARGET_TAG。

@@ -2052,6 +2052,45 @@ function rememberRecentConnection(connectionId: string | null) {
 
 watch(() => connectionStore.activeConnectionId, rememberRecentConnection);
 
+// 工作台首页「历史查询」：加载真实执行历史，与保存的 SQL 文件合并展示，保证铺满一屏
+const workbenchExecutionHistory = ref<HistoryEntry[]>([]);
+async function loadWorkbenchExecutionHistory() {
+  if (welcomePageMode.value !== "workspace") return;
+  try {
+    const result = await api.searchHistory({ search_text: "", connections: [], databases: [], limit: 100 });
+    workbenchExecutionHistory.value = result.entries ?? [];
+  } catch {
+    // 执行历史加载失败时仍展示保存的 SQL 文件，不影响首页
+  }
+}
+watch(
+  welcomePageMode,
+  (mode) => {
+    if (mode === "workspace") void loadWorkbenchExecutionHistory();
+  },
+  { immediate: true },
+);
+
+function formatWorkbenchHistorySql(sql: string): string {
+  const firstLine =
+    (sql || "")
+      .split("\n")
+      .map((line) => line.trim())
+      .find((line) => line.length > 0) || "";
+  return firstLine.length > 60 ? firstLine.slice(0, 60) + "..." : firstLine;
+}
+function formatWorkbenchHistoryTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function workbenchRestoreHistory(historyId: string) {
+  const entry = workbenchExecutionHistory.value.find((item) => item.id === historyId);
+  if (entry) restoreHistorySql(entry.sql, entry);
+}
+
 const savedSqlHistoryItems = computed(() => {
   if (welcomePageMode.value !== "workspace") return [];
   const folderById = new Map(savedSqlStore.allFolders.map((folder) => [folder.id, folder]));
@@ -2067,7 +2106,7 @@ const savedSqlHistoryItems = computed(() => {
     }
     return parts.join("/");
   };
-  return rankSavedSqlHistory(savedSqlStore.allFiles, { limit: 6 }).map((file) => {
+  const savedItems = rankSavedSqlHistory(savedSqlStore.allFiles, { limit: 6 }).map((file) => {
     const connection = connectionStore.getConfig(file.connectionId);
     return {
       id: file.id,
@@ -2076,8 +2115,19 @@ const savedSqlHistoryItems = computed(() => {
       database: file.database,
       folderName: folderPath(file.folderId),
       openCount: file.openCount ?? 0,
+      historyId: undefined as string | undefined,
     };
   });
+  const executionItems = workbenchExecutionHistory.value.map((entry) => ({
+    id: `history:${entry.id}`,
+    name: formatWorkbenchHistorySql(entry.sql),
+    connectionName: entry.connection_name || t("welcome.unknownConnection"),
+    database: entry.database || undefined,
+    folderName: formatWorkbenchHistoryTime(entry.executed_at),
+    openCount: 0,
+    historyId: entry.id,
+  }));
+  return [...savedItems, ...executionItems];
 });
 const saveSqlFolders = computed(() => {
   const folderById = new Map(savedSqlStore.allFolders.map((folder) => [folder.id, folder]));
@@ -6538,6 +6588,7 @@ onUnmounted(() => {
                         :can-new-query="canCreateNewQuery"
                         @open-connection-query="openConnectionQuery"
                         @open-saved-sql="openSavedSqlFromWelcome"
+                        @restore-history="workbenchRestoreHistory"
                         @new-connection="showConnectionDialog = true"
                         @new-query="newQuery"
                         @show-history="openRightSidebarPanel('history')"

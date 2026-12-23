@@ -17,6 +17,7 @@ export interface WelcomeSavedSqlHistoryItem {
   database?: string;
   folderName?: string;
   openCount?: number;
+  historyId?: string;
 }
 
 defineProps<{
@@ -31,6 +32,7 @@ defineProps<{
 const emit = defineEmits<{
   "open-connection-query": [connectionId: string];
   "open-saved-sql": [fileId: string];
+  "restore-history": [historyId: string];
   "new-connection": [];
   "new-query": [];
   "show-history": [];
@@ -149,6 +151,7 @@ function selectImportSource(source: string) {
       :can-new-query="canNewQuery"
       @open-connection-query="emit('open-connection-query', $event)"
       @open-saved-sql="emit('open-saved-sql', $event)"
+      @restore-history="emit('restore-history', $event)"
       @new-connection="emit('new-connection')"
       @new-query="emit('new-query')"
       @show-history="emit('show-history')"

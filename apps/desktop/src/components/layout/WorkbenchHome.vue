@@ -14,6 +14,8 @@ export interface WorkbenchSavedSqlHistoryItem {
   database?: string;
   folderName?: string;
   openCount?: number;
+  /** 存在时表示这是一条「执行历史」，点击后回填 SQL，而不是打开保存的 SQL 文件 */
+  historyId?: string;
 }
 
 /**
@@ -34,6 +36,7 @@ type ImportSource = "dbx" | "navicat" | "dbeaver" | "datagrip" | "sqlark" | "rdm
 const emit = defineEmits<{
   "open-connection-query": [connectionId: string];
   "open-saved-sql": [fileId: string];
+  "restore-history": [historyId: string];
   "new-connection": [];
   "new-query": [];
   "show-history": [];
@@ -147,7 +150,7 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
           </button>
         </header>
         <div class="wb-rows">
-          <button v-for="item in savedSqlHistoryItems" :key="item.id" type="button" class="wb-row" @click="emit('open-saved-sql', item.id)">
+          <button v-for="item in savedSqlHistoryItems" :key="item.id" type="button" class="wb-row" @click="item.historyId ? emit('restore-history', item.historyId) : emit('open-saved-sql', item.id)">
             <span class="wb-file-ic"><History :size="16" /></span>
             <span class="wb-row-main">
               <span class="wb-row-name">{{ item.name }}</span>
@@ -499,7 +502,8 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
   gap: 7px;
   padding: clamp(9px, 1.5vh, 14px);
   min-height: 0;
-  overflow: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
   align-content: start;
 }
 .wb-history .wb-row {
