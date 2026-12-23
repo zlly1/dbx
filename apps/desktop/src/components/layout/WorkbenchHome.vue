@@ -202,7 +202,7 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
   --wb-green: var(--success);
   --wb-blue: var(--info);
   --wb-purple: color-mix(in srgb, var(--primary) 55%, var(--info));
-  --wb-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+  --wb-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   --wb-r: 14px;
   min-width: 0;
   flex: 1 1 0%;
@@ -231,20 +231,20 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
 .wb-panels {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
-  gap: clamp(5px, 0.8vh, 7px);
-  margin-bottom: clamp(5px, 0.8vh, 7px);
+  gap: clamp(3px, 0.5vh, 4px);
+  margin-bottom: clamp(3px, 0.5vh, 4px);
   flex: none;
 }
 .wb-col {
   display: flex;
   flex-direction: column;
-  gap: clamp(5px, 0.8vh, 7px);
+  gap: clamp(3px, 0.5vh, 4px);
   min-width: 0;
 }
 .wb-stat-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: clamp(5px, 0.8vh, 7px);
+  gap: clamp(3px, 0.5vh, 4px);
 }
 
 .wb-stat {
@@ -598,12 +598,12 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
     padding: 10px 28px 8px;
   }
   .wb-panels {
-    gap: 6px;
-    margin-bottom: 6px;
+    gap: 4px;
+    margin-bottom: 4px;
   }
   .wb-col,
   .wb-stat-row {
-    gap: 6px;
+    gap: 4px;
   }
   .wb-stat {
     height: 68px;
